@@ -145,12 +145,31 @@ h1 canvas{width:68rem}
 .entry span{display:block;font-size:6.5rem;font-weight:900;width:10rem;height:12rem;line-height:11rem;border:.56rem solid #8d675a;background:#fff;color:#56312d;border-radius:2.3rem;margin:0 .7rem}
 .entry .cursor{border-color:#ef5e67;background:#fff0f0}
 #dialog .error{font-size:3.45rem;min-height:5.8rem;color:#b22844;margin:1rem 0}
-#dialog .compact{margin:2.5rem 0}
-#dialog .exchange{font-size:4.2rem;font-weight:700;color:#235681;background:#e2f2ff;border-radius:3rem;padding:1.4rem 2rem;margin:2.2rem auto}
 #dialog .guide-step{display:flex;text-align:left;align-items:center;margin:4rem 0;font-size:4rem;line-height:1.65}
 .guide-step b{background:#fff0cd;color:#844334;width:8rem;line-height:8rem;text-align:center;border-radius:50%;margin-right:3rem;flex:none}
-#dialog .tiny{font-size:3.55rem;margin:0 1rem}
-#dialog .leave{color:#81594a;text-decoration:underline;font-size:3.75rem;min-height:10rem;display:block;margin:1rem auto 0;padding:0 2rem}
-#dialog .jump{margin-top:3rem}
 #dialog .tag{max-width:100%}
 @media (max-width:360px){#dialog .pad button{min-height:39px}}
+/* Final exchange and private breakdown */
+#dialog.settle h2{font-size:5.25rem}
+#dialog.settle .deckCode{margin:2.6rem 0;background:#ffede6}
+#dialog.settle .inputHint{font-size:4.25rem;font-weight:800}
+#dialog.settle .small{font-size:3.6rem}
+#dialog.settle .error{margin:.5rem 0}
+#dialog .totalLine{display:flex;align-items:center;justify-content:space-between;margin:4rem 0 1rem;background:#ffebea;border-radius:3.5rem;padding:2rem 2.6rem}
+.totalLine b{font-size:5.5rem;color:#be3654}
+.totalLine span{font-size:3.75rem;font-weight:700}
+.ownTicket{font-weight:bold;letter-spacing:.1rem;color:#795745;font-size:3.65rem;margin:2rem 0 3.6rem}
+.tabs{display:flex;justify-content:space-between}
+.tab{font-size:4.2rem;border:.5rem solid #956b50;border-radius:3rem;min-width:10.7rem;min-height:11rem;background:white;box-shadow:0 .5rem #e4c7a0}
+.tab:last-child{font-size:3.85rem;width:14rem}
+.tab[aria-pressed=true]{background:#dd455a;color:white;border-color:#994039;box-shadow:0 .5rem #a23448}
+.detail{margin-top:4rem;font-size:4.1rem}
+.detail .prompt{font-size:4.7rem;font-weight:bold;margin:4rem 0}
+.taskLine{display:flex;text-align:left;align-items:center;margin-top:2rem;font-size:3.85rem}
+.taskLine b{flex:none;margin-right:2.5rem;background:#ffefcd;padding:1rem 1.8rem;border-radius:2.8rem}
+.yes{color:#13755e;font-weight:bold}
+.no{color:#945432;font-weight:bold}
+.skipText{color:#845949;margin:4rem 0;padding:2.5rem}
+#dialog .low .sub{padding:2rem 3.2rem}
+.room-actions #join{font-size:4.45rem}
+#dialog.recap .primary{margin-top:4rem}

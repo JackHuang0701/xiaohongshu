@@ -2,8 +2,7 @@
   'use strict';
   var $=function(id){return document.getElementById(id);};
   var names=['桃桃兔','奶糖熊'], faces=['bunny','bear'];
-  var cells=['start','step','quiz','task','boost','quiz','step','task','quiz','step','boost','quiz',
-             'step','task','quiz','boost','task','quiz','step','task','quiz','step','boost','quiz'];
+  var cells=Duo.cells;
   var s, bridge,version,winInfo,sharing=false,toastTimer,resizeTimer;
   var reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var roll=$('roll'),dialog=$('dialog'),over=$('overlay');
@@ -57,7 +56,6 @@
     return a;
   }
   function sample(kind){
-    if(pair)return pairItem(kind);
     if(!s[kind].length)s[kind]=shuffle(Decks[kind]);
     return s[kind].pop();
   }
@@ -74,7 +72,7 @@
   }
   function show(title,art,cls){
     over.classList.toggle('finished',cls==='report');
-    clear(dialog);dialog.className=cls||'';over.hidden=false;
+    dialog.onkeydown=null;clear(dialog);dialog.className=cls||'';over.hidden=false;
     $('game').setAttribute('aria-hidden','true');
     $('lobby').querySelectorAll('button').forEach(function(b){b.tabIndex=-1;});
     [roll,$('help'),$('restart')].forEach(function(b){b.tabIndex=-1;});
@@ -83,7 +81,7 @@
     dialog.scrollTop=0;over.scrollTop=0;dialog.focus();
   }
   function close(){
-    over.hidden=true;clear(dialog);
+    over.hidden=true;dialog.onkeydown=null;clear(dialog);
     var burst=over.querySelector('.burst');if(burst)burst.remove();
     [roll,$('help'),$('restart')].forEach(function(b){b.tabIndex=0;});
     $('game').removeAttribute('aria-hidden');
@@ -144,7 +142,7 @@
     show('飞行指南',null,'guide');
     note((pair?pairHelp():'两人共用一部手机。')+names[s.first]+'先飞，轮流掷骰，从左下角顺时针飞一圈。先到或越过第 24 格就赢。','intro');
     [['quiz','默契问答','分别作答，选到一样记一次默契。跳过不计分。'],
-     ['task','甜蜜任务','两人一起完成，想跳过也可以。'],
+     ['task','甜蜜任务','两人都完成记一次，也可以跳过。'],
      ['boost','顺风加速','再飞 2 格，落地后触发新格子的事件。'],
      ['flag','终点成绩单','抵达后有一道收官题。默契指数按同选题数占作答题数的比例计算。']].forEach(function(row){
         var line=add(dialog,'div','rule');Art.icon(add(line,'canvas'),row[0]);
@@ -154,7 +152,7 @@
   }
   function advance(){
     if(s.finished){report();return;}
-    close();s.player=1-s.player;draw();lock(false);
+    close();s.player=1-s.player;lock(false);draw();
   }
   function ask(final){
     if(pair){duoQuiz(final);return;}
@@ -219,10 +217,10 @@
     }
     active.classList.remove('moving');
   }
-  async function play(){
-    if(roll.disabled || !over.hidden || s.finished)return;
+  async function play(automatic){
+    if((roll.disabled && automatic!==true) || !over.hidden || s.finished)return;
     lock(true);s.turns++;
-    var n=pair?pairDice():Math.floor(Math.random()*6)+1,die=$('die');
+    var n=pair?pair.rolls[s.turns-1]:Math.floor(Math.random()*6)+1,die=$('die');
     die.classList.add('spin');$('rollText').textContent='起飞啦';
     for(var i=0;i<5;i++){Art.die(die,1+((n+i)%6));await pause(83);}
     Art.die(die,n);die.classList.remove('spin');
@@ -252,8 +250,9 @@
             turns:s.turns,rate:s.total?percent+'%':'未作答',date:d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2)};
   }
   function report(){
-    $('record').textContent='默契 '+s.same+'/'+s.total+' 题';
+    if(!pair)$('record').textContent='默契 '+s.same+'/'+s.total+' 题';
     var data=summary();
+    if(pair)data.date='双机默契挑战';
     show('双人飞行成绩单',null,'report');
     var pic=add(dialog,'canvas','poster');
     pic.setAttribute('role','img');pic.setAttribute('aria-label',data.win+'获胜，默契指数'+data.rate+'，同选'+data.same+'题，共答'+data.total+'题');
@@ -292,12 +291,13 @@
     btn('保存图片',function(){send(1);},'secondary','save',group);
     var bottom=add(dialog,'div','actions low');
     if(ready('postNote'))btn('发笔记',function(){send(2);},'sub','publish',bottom);
+    if(pair)btn('对答案',recap,'sub','review',bottom);
     btn(pair?'返回首页':'再来一局',pair?lobby:function(){start(1-s.player);},'sub','again',bottom);
     if(!pair)btn('返回首页',lobby,'sub','home',bottom);
   }
   var pair=null;
   function lobby(){
-    resetPair();pair=null;start(0);
+    pair=null;start(0);
     $('game').classList.add('home');
     roll.hidden=true;$('log').hidden=true;$('lobby').hidden=false;
     $('log').classList.remove('connected');
@@ -305,7 +305,6 @@
     document.querySelectorAll('.player').forEach(function(el){
       el.classList.remove('active','mine');
     });
-    welcome();
   }
   function markSeat(){
     $('log').classList.add('connected');
@@ -315,13 +314,13 @@
     var other=s.player!==pair.me;
     roll.classList.toggle('other',other);
     $('round').textContent='局号 '+pair.code;
-    $('record').textContent='第 '+(s.turns+1)+' 手';
-    $('missions').textContent='默契 '+s.same+'/'+s.total;
+    $('record').textContent='答题 '+pair.answers.length+'/5';
+    $('missions').textContent='任务 '+pair.tasks.length+'/3';
     return other;
   }
   function leave(back){
     show('退出双人局？','restart');
-    note('本机将离开当前棋局。','hint');
+    note('退出后，本机的进度和答案会清空。','hint');
     btn('退出并返回首页',lobby,'primary','confirm');
     btn('继续这一局',back,'sub','cancel');
   }
@@ -367,156 +366,150 @@
       e.preventDefault();
     };
   }
-  function responseCard(item,answers,final,caption,done){
-    var skip=answers.indexOf(3)!==-1,same=answers[0]===answers[1];
-    show(skip?'本题已跳过':same?'心有灵犀！':'发现了小不同',same&&!skip?'quiz':'task','reveal');
-    if(skip)note('有一方跳过，这道题不计分。');
-    else{
-      if(same)celebrate();
-      note(item[0],'question');
-      answers.forEach(function(answer,p){
-        var row=add(dialog,'div','answer '+color(p));
-        Art.icon(add(row,'canvas'),faces[p]);add(row,'b','',names[p]);add(row,'span','',item[1+answer]);
-      });
-    }
-    if(caption)note(caption,'exchange');
-    note('本局已同选 '+s.same+' / '+s.total+' 题','hint');
-    btn(final?'查看成绩单':'继续飞行',done,'primary','next');
-  }
-  function askOne(item,final,answer){
-    show(final?'终点默契题':'默契问答','quiz',color(pair.me));
-    note('我是'+names[pair.me]+' · 独立作答','tag');
-    note(item[0],'question');
-    item.slice(1).forEach(function(opt,i){
-      var b=btn(opt,function(){answer(i);},'choice','opt'+i);
-      b.setAttribute('data-letter','ABC'[i]);
-    });
-    btn('跳过此题',function(){answer(3);},'sub','skip');
-  }
-
-  function resetPair(){}
-  function welcome(){}
   function how(){
     show('两部手机怎么玩？',null,'guide');
-    steps(['两人各自打开小工具。一人创建双人局，另一人输入同一个 5 位开局码。','轮到你就掷骰，搭档点「跟飞」。双方按相同顺序飞行，点数和题目一致。','各自在手机上选答案，口头或聊天互报 2 位回执码，输入后揭晓。任务也用回执码确认。']);
-    note('离线配对，不会自动传送数据。请保持页面打开。','small');
+    steps(['一人创建双人局，另一人在自己的手机上输入 5 位开局码。','轮到你就掷骰，搭档的回合会自动演示。各自答 5 道题、做 3 个任务，途中不用对码。','到终点后，互相告诉对方自己的 5 位结算码。输入一次就能对答案、看成绩。']);
+    note('两端离线运行，进度可以不同。请保持页面打开。','small');
     btn('知道了',close,'primary','gotIt');
   }
   function pairHelp(){
-    return '我是'+names[pair.me]+'，局号 '+pair.code+'。自己掷骰，搭档点跟飞；做完题或任务后互报回执码。'+(pair.last?'上次我的码为 '+pair.last+'。':'');
-  }
-  function checkDigit(str){
-    var v=0;
-    for(var i=0;i<4;i++)v+=Number(str[i])*(i%2===0?3:1);
-    return String(v%10);
+    return '我是'+names[pair.me]+'，局号 '+pair.code+'。搭档回合按本机路线自动演示，终点再交换结算码。';
   }
   function host(){
-    var n=String(1000+Math.floor(Math.random()*9000));
-    seats(n+checkDigit(n),0);
+    seats(Duo.roomCode(1000+Math.floor(Math.random()*9000)),0);
   }
   function join(){
     show('输入开局码');
     note('填入桃桃兔手机上的 5 位数字','small');
-    keypad(5,function(n,fail){
-      if(n[0]==='0'||n[4]!==checkDigit(n)){fail('开局码有误，请核对 5 位数字');return;}
-      seats(n,1);
+    keypad(5,function(code,fail){
+      if(!Duo.validCode(code)){fail('开局码有误，请核对 5 位数字');return;}
+      seats(code,1);
     });
     btn('返回',close,'sub','cancel');
   }
   function seats(code,me){
+    var plan=Duo.room(code,me,Decks);
     show('我是'+names[me],faces[me],color(me));
-    note('开局码 · 仅用来生成相同棋局','small');
+    note(me?'确认两边开局码一致':'把开局码告诉奶糖熊','small');
     note(code,'deckCode').id='code';
-    note(me?'确认两边号码一致，等桃桃兔掷骰后，你点「跟飞」。':'请搭档在另一部手机点「输入口令」，输入上面的号码。等对方准备好再掷骰。','instructions');
-    note('离线双机 · 问答和任务结束后互报两位码','small');
-    btn('准备好了',function(){pair={me:me,code:code,last:''};start(0);},'primary','ready');
+    if(!me)note('请搭档在另一部手机点「输入开局码」。','small');
+    note(names[plan.first]+'先飞，搭档回合自动演示。各自答 5 道题、做 3 个任务，终点只交换一次结算码。','instructions');
+    note('离线双机 · 不会实时读取对方操作','small');
+    btn('准备好了',function(){pair=plan;start(pair.first);},'primary','ready');
     btn('返回',me?join:close,'sub','cancel');
   }
   function pairedDraw(){
     var other=markSeat();
-    $('who').textContent=other?'轮到'+names[s.player]:'轮到我啦';
-    $('rollText').textContent=other?'跟飞':'掷骰子';
-    roll.setAttribute('aria-label',other?'搭档掷骰后点此跟飞':'掷骰子');
-  }
-  function rollAction(){play();}
-  // Both phones draw from the same local sequence. No cross-account storage.
-  function randomFor(stream){
-    var x=(Number(pair.code)*7919+stream*65537)%2147483647;
-    return function(){x=x*48271%2147483647;return x/2147483647;};
-  }
-  function pairDice(){
-    var next=randomFor(11),v;
-    for(var i=0;i<s.turns;i++)v=next();
-    return 1+Math.floor(v*6);
-  }
-  function pairItem(kind){
-    var deck=s[kind];
-    if(deck.length===0){
-      var rand=randomFor(kind==='quiz'?17:19);
-      deck=Decks[kind].slice();
-      for(var i=deck.length-1;i>0;i--){
-        var j=Math.floor(rand()*(i+1)),tmp=deck[i];deck[i]=deck[j];deck[j]=tmp;
-      }
-      s[kind]=deck;
+    $('who').textContent=other?names[s.player]+'的回合':'轮到我啦';
+    $('rollText').textContent=other?'自动演示':'掷骰子';
+    roll.setAttribute('aria-label',other?'本机自动演示搭档回合':'掷骰子');
+    if(other){
+      // No message is sent. The other player's roll is replayed locally.
+      lock(true);
+      var currentGame=s;
+      setTimeout(function(){
+        if(currentGame===s && !s.finished && over.hidden)play(true);
+      },reduced?50:900);
     }
-    return deck.pop();
-  }
-  // Assign distinct, non-adjacent two-digit tickets to the eight possible choices.
-  function ticket(role,value){
-    var shuffleCode=randomFor(37+s.turns);
-    shuffleCode();var shift=Math.floor(shuffleCode()*100);
-    var slot=(value*2+role+Math.floor(shuffleCode()*8))%8;
-    return ('0'+((shift+slot*13)%100)).slice(-2);
-  }
-  function exchange(own,kind,onBoth){
-    var mine=ticket(pair.me,own);
-    function showCode(){
-      show('互报回执码',null,'ticket');
-      note('局号 '+pair.code+' · 第 '+s.turns+' 手 · '+kind,'small');
-      var code=add(dialog,'div','deckCode');
-      add(code,'small','','我的码 · 告诉'+names[1-pair.me]);
-      add(code,'span','',mine).id='ticket';
-      note('再输入对方的 2 位码','small');
-      keypad(2,function(incoming,fail){
-        var value=-1;
-        for(var j=0;j<=3;j++)if(ticket(1-pair.me,j)===incoming)value=j;
-        if(value<0 || (kind==='任务' && value!==0 && value!==3)){
-          fail('请核对局号、手数和搭档的码');return;
-        }
-        pair.last=mine;
-        onBoth(pair.me?[value,own]:[own,value],mine);
-      });
-      btn('退出本局',function(){leave(showCode);},'leave','quit');
-    }
-    showCode();
   }
   function duoQuiz(final){
-    var item=sample('quiz');
-    askOne(item,final,function(own){
-      exchange(own,'问答',function(answers,mine){
-        if(answers.indexOf(3)<0){s.total++;if(answers[0]===answers[1])s.same++;}
-        responseCard(item,answers,final,'我的回执码 '+mine,advance);
-      });
+    var count=pair.answers.length;
+    show(final?'终点默契题':'默契问答','quiz',color(pair.me));
+    note(names[pair.me]+' · 第 '+(count+1)+' / 5 题','tag');
+    var item=pair.questions[count];
+    note(item[0],'question');
+    function record(value){
+      pair.answers.push(value);
+      if(final){
+        $('record').textContent='答题 5/5';
+        $('round').textContent='本局结束';
+        $('rollText').textContent='已抵达';
+        settle();
+      }else advance();
+    }
+    item.slice(1).forEach(function(opt,i){
+      var b=btn(opt,function(){record(i);},'choice','opt'+i);
+      b.setAttribute('data-letter','ABC'[i]);
     });
+    note(final?'选完就能拿到你的结算码':'答案留在本机，到终点一起揭晓','small');
+    btn('跳过此题',function(){record(3);},'sub','skip');
   }
   function duoTask(){
     show('甜蜜任务','task','mission');
-    note('各自确认后，互报回执码','tag');
-    note(sample('task'),'question');
-    function commit(value){
-      exchange(value,'任务',function(values,mine){
-        var ok=values[0]===0 && values[1]===0;
-        if(ok)s.tasks++;
-        show(ok?'任务完成！':'任务已跳过','task');
-        note(ok?'两人都确认啦，本局完成 '+s.tasks+' 个任务。':'有一方跳过，本次不计入任务数。');
-        note('我的回执码 '+mine,'exchange');
-        btn('继续飞行',advance,'primary','next');
-      });
-    }
-    btn('我完成了',function(){commit(0);},'primary','done');
-    btn('跳过任务',function(){commit(3);},'sub','skip');
+    note('第 '+(pair.tasks.length+1)+' / 3 个任务','tag');
+    note(pair.missions[pair.tasks.length],'question');
+    note('先自己完成，终点再聊。双方完成才计分。','small');
+    btn('我完成了',function(){pair.tasks.push(true);advance();},'primary','done');
+    btn('跳过任务',function(){pair.tasks.push(false);advance();},'sub','skip');
   }
-
+  function settle(){
+    var me=pair.me,partner=1-me;
+    var ticket=Duo.encode(pair.code,me,pair.answers,pair.tasks);
+    pair.ticket=ticket;
+    show('抵达终点，一起对答案',null,'settle');
+    note('局号 '+pair.code+' · '+names[s.player]+'先抵达','small');
+    var panel=add(dialog,'div','deckCode');
+    add(panel,'small','','我的结算码 · 只告诉'+names[partner]);
+    add(panel,'span','',ticket).id='ticket';
+    note('请输入'+names[partner]+'的 5 位结算码','inputHint');
+    keypad(5,function(number,fail){
+      if(number===ticket){fail('这是你自己的码，请输入搭档的码');return;}
+      if(number===pair.code){fail('这是开局码，请输入搭档的结算码');return;}
+      var peer=Duo.decode(pair.code,partner,number);
+      if(!peer){fail('结算码有误，请核对局号和数字');return;}
+      pair.peer=peer;
+      var result=Duo.compare(pair,peer);
+      s.same=result.same;s.tasks=result.tasks;s.total=result.total;
+      recap();celebrate();
+    });
+    note('结算码包含选择记录，请勿公开。','small');
+    if(pair.peer)btn('返回对答案',recap,'sub','back');
+    btn('退出本局',function(){leave(settle);},'sub','quit');
+  }
+  function recap(){
+    show('我们的默契清单',null,'recap');
+    var both=pair.me?[pair.peer,pair]:[pair,pair.peer];
+    var summaryBox=add(dialog,'div','totalLine');
+    add(summaryBox,'b','',s.total?'默契 '+Math.round(s.same/s.total*100)+'%':'未作答');
+    add(summaryBox,'span','','同选 '+s.same+'/'+s.total+' 题 · 任务 '+s.tasks+'/3');
+    note('我的结算码 '+pair.ticket,'ownTicket');
+    var tabs=add(dialog,'div','tabs');
+    var detail=add(dialog,'div','detail');
+    function reveal(i){
+      clear(detail);
+      for(var j=0;j<tabs.children.length;j++)tabs.children[j].setAttribute('aria-pressed',String(i===j));
+      if(i===5){
+        pair.missions.forEach(function(task,k){
+          var ok=both[0].tasks[k] && both[1].tasks[k];
+          var item=add(detail,'div','taskLine');
+          add(item,'b',ok?'yes':'no',ok?'完成':'跳过');
+          add(item,'span','',task);
+        });
+        return;
+      }
+      var answers=[both[0].answers[i],both[1].answers[i]],skip=answers.indexOf(3)>=0;
+      var item=pair.questions[i];
+      add(detail,'p','prompt',item[0]);
+      if(skip){
+        add(detail,'p','skipText','有一方跳过，此题不计分，双方选择均隐藏。');
+        return;
+      }
+      answers.forEach(function(a,p){
+        var row=add(detail,'div','answer '+color(p));
+        Art.icon(add(row,'canvas'),faces[p]);
+        add(row,'b','',names[p]);add(row,'span','',item[1+a]);
+      });
+      add(detail,'p',answers[0]===answers[1]?'yes':'no',answers[0]===answers[1]?'心有灵犀！':'这次选得不一样');
+    }
+    pair.questions.forEach(function(item,i){
+      var b=btn(String(i+1),function(){reveal(i);},'tab','tab'+i,tabs);
+      b.setAttribute('aria-label','查看第 '+(i+1)+' 题');
+    });
+    btn('任务',function(){reveal(5);},'tab','tab5',tabs);
+    reveal(0);
+    btn('查看成绩单',report,'primary','next');
+    btn('重新输入搭档的码',settle,'sub','correct');
+  }
   function init(){
     fit();device();
     Art.sky($('sky'));Art.title($('title'));Art.tile($('board'),cells);
@@ -524,7 +517,7 @@
     var icons=document.querySelectorAll('[data-art]');
     for(var i=0;i<icons.length;i++)Art.icon(icons[i],icons[i].getAttribute('data-art'));
     if(!window.Decks || !Decks.quiz.length || !Decks.task.length)throw new Error('empty deck');
-    roll.addEventListener('click',rollAction);
+    roll.addEventListener('click',function(){play(false);});
     $('create').addEventListener('click',host);
     $('join').addEventListener('click',join);
     $('how').addEventListener('click',how);
