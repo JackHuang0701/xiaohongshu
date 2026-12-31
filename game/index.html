@@ -13,7 +13,7 @@
   <canvas id="sky" aria-hidden="true"></canvas>
   <section id="boot">
     <h1>心动飞行棋</h1>
-    <p>两人轮流掷骰，先飞完一圈就获胜。</p>
+    <p>一人一部手机，搭档一起飞。</p>
     <p>途中一起答默契题，收获双人成绩单。</p>
     <p id="loading">正在准备棋盘…</p>
     <a href="./index.html" id="retry">重新加载</a>
@@ -39,8 +39,15 @@
       <span><canvas data-art="task"></canvas>甜蜜任务</span>
       <span><canvas data-art="boost"></canvas>前进 2 格</span>
     </div>
-    <button id="roll" class="primary"><canvas id="die"></canvas><span id="rollText">掷骰子</span></button>
-    <div id="log"><span id="round">第 1 轮</span><i></i><span id="record">默契 0 次</span><i></i><span id="missions">任务 0 个</span></div>
+    <div id="lobby">
+      <div class="room-actions">
+        <button id="create" class="primary">创建双人局</button>
+        <button id="join" class="secondary">输入口令</button>
+      </div>
+      <div class="lobby-link"><button id="how">双机怎么玩？</button><button id="local">同屏玩</button></div>
+    </div>
+    <button id="roll" hidden class="primary"><canvas id="die"></canvas><span id="rollText">掷骰子</span></button>
+    <div id="log" hidden><span id="round">第 1 轮</span><i></i><span id="record">默契 0 次</span><i></i><span id="missions">任务 0 个</span></div>
   </main></div>
   <div id="overlay" hidden>
     <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1"></section>

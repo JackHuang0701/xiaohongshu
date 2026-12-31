@@ -112,3 +112,45 @@ h1 canvas{width:68rem}
 .wide #dialog.report .actions{margin:0 auto}
 .wide #dialog.report .actions:not(.low){align-self:end}
 .wide .low{align-self:start}
+#lobby{width:91rem;height:29rem;display:flex;flex-direction:column;justify-content:space-around}
+.room-actions,.lobby-link,.entry,.idrow{display:flex;align-items:center;justify-content:space-between}
+.room-actions button{margin:0;font-size:4.85rem;height:14.6rem;padding-bottom:.7rem}
+.room-actions .primary{width:50rem}
+.room-actions .secondary{width:38rem}
+.lobby-link{justify-content:center;margin-top:2rem}
+.lobby-link button{font-size:3.85rem;font-weight:750;color:#2c556e;padding:1.6rem 4rem}
+.lobby-link #local{border-left:1px solid #94baca;padding-top:0;padding-bottom:0}
+.home #turn{font-size:4rem}
+.home #turn i{display:none}
+.home #restart{visibility:hidden}
+.wide #lobby{grid-row:4/6}
+#roll.other{background:#538bec;box-shadow:inset 0 1rem #99ceff,inset 0 -1.3rem #386acd,0 1rem #343f61,0 2rem #48647533;border-color:#343f61;text-shadow:0 2px #3156ac}
+#roll.other #rollText{font-size:5.2rem;letter-spacing:.1rem}
+#roll.other #die{width:10.5rem;margin-right:2rem}
+.player.mine:after{content:"我";position:absolute;left:5rem;bottom:-2.35rem;border-radius:5rem;padding:.05rem 1.65rem;background:var(--dark);border:1px solid #fff;color:#fff;font-size:3.1rem;font-weight:bold;line-height:4.65rem}
+#log{white-space:nowrap}
+#log.connected i{margin:0 1.6rem}
+#log.connected{font-size:3.6rem}
+#dialog .deckCode{color:#c63551;font-size:9rem;letter-spacing:.68rem;font-weight:900;line-height:1.35;margin:3rem 0;border:.55rem dashed #e78d8d;background:#ffefeb;border-radius:4rem;padding:1rem}
+#dialog .deckCode small{display:block;font-size:3.65rem;letter-spacing:0;margin-top:1.4rem;color:#87534d}
+#dialog .instructions{margin:3rem auto 1rem;font-weight:500;font-size:4rem;text-align:left;line-height:1.68}
+#dialog .small{font-weight:500;font-size:3.8rem;color:#774f46;margin:2rem auto}
+#dialog .sub{min-height:10rem}
+#dialog .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:2rem;margin:1rem 0}
+.pad button{min-height:11.4rem;border:.5rem solid #805346;border-radius:3rem;background:white;box-shadow:0 .55rem 0 #d2b693;font-size:5rem}
+.pad .aux{font-size:4rem;background:#ffecda}
+.pad .ok{font-size:4rem;background:#ff6667;color:white}
+.pad button:disabled{background:#ddd7ca;color:#736666}
+.entry{justify-content:center;margin:2.4rem 0 .6rem}
+.entry span{display:block;font-size:6.5rem;font-weight:900;width:10rem;height:12rem;line-height:11rem;border:.56rem solid #8d675a;background:#fff;color:#56312d;border-radius:2.3rem;margin:0 .7rem}
+.entry .cursor{border-color:#ef5e67;background:#fff0f0}
+#dialog .error{font-size:3.45rem;min-height:5.8rem;color:#b22844;margin:1rem 0}
+#dialog .compact{margin:2.5rem 0}
+#dialog .exchange{font-size:4.2rem;font-weight:700;color:#235681;background:#e2f2ff;border-radius:3rem;padding:1.4rem 2rem;margin:2.2rem auto}
+#dialog .guide-step{display:flex;text-align:left;align-items:center;margin:4rem 0;font-size:4rem;line-height:1.65}
+.guide-step b{background:#fff0cd;color:#844334;width:8rem;line-height:8rem;text-align:center;border-radius:50%;margin-right:3rem;flex:none}
+#dialog .tiny{font-size:3.55rem;margin:0 1rem}
+#dialog .leave{color:#81594a;text-decoration:underline;font-size:3.75rem;min-height:10rem;display:block;margin:1rem auto 0;padding:0 2rem}
+#dialog .jump{margin-top:3rem}
+#dialog .tag{max-width:100%}
+@media (max-width:360px){#dialog .pad button{min-height:39px}}
