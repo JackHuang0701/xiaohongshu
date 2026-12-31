@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>心动飞行棋 · 双人默契挑战</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./art.js"></script>
+  <script defer src="./decks.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <section id="boot">
+    <h1>心动飞行棋</h1>
+    <p>两人轮流掷骰，先飞完一圈就获胜。</p>
+    <p>途中一起答默契题，收获双人成绩单。</p>
+    <p id="loading">正在准备棋盘…</p>
+    <a href="./index.html" id="retry">重新加载</a>
+  </section>
+  <div id="insets"></div><div id="viewport"><main id="game" hidden>
+    <header>
+      <button id="restart" class="circle" aria-label="重新开局"><canvas data-art="restart"></canvas></button>
+      <h1><canvas id="title" aria-label="心动飞行棋">心动飞行棋</canvas></h1>
+      <button id="help" class="circle" aria-label="玩法说明"><canvas data-art="help"></canvas></button>
+    </header>
+    <div class="players">
+      <div class="player pink"><canvas data-art="bunny"></canvas><b>桃桃兔</b><span><strong id="score0">0</strong>/24</span></div>
+      <div class="player azure"><canvas data-art="bear"></canvas><b>奶糖熊</b><span><strong id="score1">0</strong>/24</span></div>
+    </div>
+    <div id="field" role="img" aria-label="飞行棋盘，左下角出发，顺时针飞行">
+      <canvas id="board"></canvas>
+      <div id="turn" class="pink" role="status"><i></i><b id="who">轮到桃桃兔</b></div>
+      <div class="piece" id="plane0"><canvas></canvas></div>
+      <div class="piece" id="plane1"><canvas></canvas></div>
+    </div>
+    <div id="legend">
+      <span><canvas data-art="quiz"></canvas>默契问答</span>
+      <span><canvas data-art="task"></canvas>甜蜜任务</span>
+      <span><canvas data-art="boost"></canvas>前进 2 格</span>
+    </div>
+    <button id="roll" class="primary"><canvas id="die"></canvas><span id="rollText">掷骰子</span></button>
+    <div id="log"><span id="round">第 1 轮</span><i></i><span id="record">默契 0 次</span><i></i><span id="missions">任务 0 个</span></div>
+  </main></div>
+  <div id="overlay" hidden>
+    <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1"></section>
+  </div>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
